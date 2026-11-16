@@ -6,8 +6,10 @@ the one call it made was `POST /api/feedback/`. Three tables arrive with this ap
 between them and the patient's health data is the whole design:
 
 **`WumProfile`** — a WUM account is a Django `User` with this 1:1 row. The row is the mark: the
-archive's login, moderation and chat ask `rules.is_wum_account()` to tell the two populations
-apart, and a WUM account gets none of the archive's powers. `User.email` stays BLANK for these
+archive's login (`accounts/views.LoginView`, the same 401 as a wrong password) and the archive's
+default authentication (`config/authentication.py`, a WUM token or session is nobody there) ask
+`rules.is_wum_account()` to tell the two populations apart, and a WUM account gets none of the
+archive's powers. `User.email` stays BLANK for these
 accounts (the contact address lives here, on the profile), so the archive's e-mail uniqueness
 rule never collides with a WUM sign-up and a WUM address never becomes an archive login.
 

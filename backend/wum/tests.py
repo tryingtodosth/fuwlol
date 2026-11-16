@@ -1212,3 +1212,53 @@ class CrossOriginTests(WumTestCase):
         self.assertNotIn('Access-Control-Allow-Origin', r)
         r = self.client.get('/api/auth/me/', HTTP_ORIGIN=self.ORIGIN)
         self.assertNotIn('Access-Control-Allow-Origin', r)
+
+
+class ArchiveSeparationTests(WumTestCase):
+    """A WUM account is nobody to the archive: its password is the archive login's ordinary 401, and
+    its token (or a session) reads as no credentials on every archive endpoint. An archive account
+    is untouched, and the WUM token still works under `/api/wum/`."""
+    ARCHIVE_LOGIN = '/api/auth/login/'
+    ARCHIVE_ME = '/api/auth/me/'
+    PUBLIC = '/api/categories/'
+
+    def test_the_archive_login_refuses_a_wum_password_like_a_wrong_one(self):
+        self.account()
+        right = self.post(self.ARCHIVE_LOGIN, {'username': 'zofia', 'password': PASSWORD})
+        wrong = self.post(self.ARCHIVE_LOGIN, {'username': 'zofia', 'password': 'nie-to'})
+        nobody = self.post(self.ARCHIVE_LOGIN, {'username': 'nikt', 'password': PASSWORD})
+        for r in (right, wrong, nobody):
+            self.assertEqual(r.status_code, 401)
+        self.assertEqual(right.content, wrong.content)
+        self.assertEqual(right.content, nobody.content)
+        self.assertNotIn('token', right.json())
+
+    def test_an_archive_account_still_logs_in_to_the_archive(self):
+        User.objects.create_user('archiwista', 'a@example.com', PASSWORD)
+        r = self.post(self.ARCHIVE_LOGIN, {'username': 'archiwista', 'password': PASSWORD})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.client.get(self.ARCHIVE_ME, **self.auth(r.json()['token'])).status_code, 200)
+
+    def test_a_wum_token_is_no_credentials_on_the_archive(self):
+        token = self.account()
+        self.assertEqual(self.client.get(self.ARCHIVE_ME, **self.auth(token)).status_code, 401)
+        self.assertEqual(self.client.get(self.ARCHIVE_ME).status_code, 401)
+        # A public page answers it as it answers anybody, not with a 401.
+        anon = self.client.get(self.PUBLIC)
+        with_token = self.client.get(self.PUBLIC, **self.auth(token))
+        self.assertEqual(anon.status_code, 200)
+        self.assertEqual(with_token.status_code, 200)
+        self.assertEqual(anon.content, with_token.content)
+        # And it is still the app's own account under /api/wum/.
+        self.assertEqual(self.client.get(ME, **self.auth(token)).json()['username'], 'zofia')
+
+    def test_a_wum_session_is_nobody_on_the_archive(self):
+        self.account()
+        self.client.force_login(User.objects.get(username='zofia'))
+        self.assertEqual(self.client.get(self.ARCHIVE_ME).status_code, 401)
+
+    def test_the_default_classes_are_the_archive_ones(self):
+        from django.conf import settings
+        self.assertEqual(settings.REST_FRAMEWORK['DEFAULT_AUTHENTICATION_CLASSES'],
+                         ['config.authentication.ArchiveTokenAuthentication',
+                          'config.authentication.ArchiveSessionAuthentication'])

@@ -17,6 +17,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle, SimpleRateThrottle
 from rest_framework.views import APIView
 
+from wum.rules import is_wum_account
+
 from .models import EmailVerification, Profile, TrustedDomain
 from .trust import accepted_institutions, is_trusted, mask_email, match_domain, profile_for
 
@@ -123,7 +125,10 @@ class LoginView(APIView):
             u = User.objects.filter(email__iexact=ident).first()
             ident = u.username if u else ident
         user = authenticate(request, username=ident, password=password)
-        if user is None:
+        # A WUM account (MedApp's, backend/wum/) is not an archive login: the SAME 401 as a wrong
+        # password, so this endpoint is no oracle for which usernames are WUM's (wum's own login
+        # answers an archive account the same way).
+        if user is None or is_wum_account(user):
             return Response({'detail': 'Zła nazwa lub hasło.'}, status=status.HTTP_401_UNAUTHORIZED)
         return Response(_payload(user))
 

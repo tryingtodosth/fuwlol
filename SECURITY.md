@@ -177,7 +177,8 @@ decisions below follow from it:
   path with something else. What the app keeps on THIS server (since 2026-10, `backend/wum/`) is
   deliberately small and goes through the api service like everything else: an account (a `User`
   marked by a `WumProfile`, with no archive powers — the archive's login refuses it and its own
-  login refuses archive accounts with the same 401), four optional profile fields, and the records
+  login refuses archive accounts with the same 401, and the archive's default authentication
+  (`config/authentication.py`) reads a WUM token or session as no credentials at all), four optional profile fields, and the records
   people choose to publish, **already anonymised by the app before they leave the phone**
   (`projectForPublication` in the medapp repository builds the payload field by field; the server's
   `rules.payload_problems` refuses identity keys as a second look, not as the boundary). The public

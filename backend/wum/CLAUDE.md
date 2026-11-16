@@ -68,6 +68,10 @@ between these tables and the patient's health data is the design (`models.py` do
 - **Two populations, one user table, nothing else shared.** `is_wum_account(user)` is what the
   WUM views ask (`IsWumAccount`). A WUM account has no archive powers; an archive account's correct
   password at `/api/wum/auth/login/` is the SAME 401 as a wrong password (no oracle, root rule 5).
+  The other way round too (2026-11-16): the archive's `/api/auth/login/` answers a WUM account's
+  correct password with the same 401, and the archive's default authentication
+  (`config/authentication.py`) reads a WUM token or session as no credentials, so a token from
+  this app's login is nobody on every archive endpoint. `ArchiveSeparationTests` pins both.
 - **One live publication per account.** `publish()` supersedes the previous live row atomically
   (`superseded_by` set) and the public list shows one record per person, newest first.
 - **Withdrawal is one tap and no review** (art. 7 ust. 3 RODO): `withdraw()` sets `withdrawn`;
@@ -171,8 +175,6 @@ counted); the patient's read has no throttle, like `notes/mine/`. No new scope.
 - A single person's record cannot be k-anonymous. The app minimises (age band, month precision, no
   names, no places, free text off by default); it does not anonymise statistically, and the
   publish screen says so. A lawyer's and an ethics read are owed before this is promoted.
-- Nothing stops a WUM account from logging in to the ARCHIVE as a plain user (same credentials, no
-  powers). One `is_wum_account` check in `accounts/views.LoginView` would refuse it if wanted.
 - The app refuses publication under 18 on the phone; this server cannot verify an age.
 - **The practice round holds health-shaped text on this server**: a visit's `reason` and a
   practice's notes. Both are behind the sign-up disclaimer ("no real health data") and the app
