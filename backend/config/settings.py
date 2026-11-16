@@ -251,10 +251,9 @@ CORS_ALLOWED_ORIGINS = [o for o in os.environ.get(
     'FUWLOL_CORS_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',') if o]
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('FUWLOL_CSRF_ORIGINS', '').split(',') if o]
 # django-cors-headers answers every preflight itself, before any view; the feedback and newsletter
-# endpoints answer their own (feedback/views.py, newsletter/views.py, vetdir/views.py), so the middleware leaves
-# those paths alone. Every other
-# path is exactly as before.
-CORS_URLS_REGEX = r'^(?!/api/(feedback|newsletter|vetdir)/).*$'
+# endpoints answer their own (feedback/views.py, newsletter/views.py, vetdir/views.py, wum/views.py), so the
+# middleware leaves those paths alone. Every other path is exactly as before.
+CORS_URLS_REGEX = r'^(?!/api/(feedback|newsletter|vetdir|wum)/).*$'
 # Origins that may file a note at POST /api/feedback/ from another site, each with the `app` the
 # note is filed under (feedback/views.py answers CORS for these itself; CORS_ALLOWED_ORIGINS
 # above stays as it is). `origin=app,origin=app`. Today: MedApp's static copy on medapp.net.
@@ -295,6 +294,13 @@ FUWLOL_VETDIR_SITES = dict(
     pair.split('=', 1) for pair in os.environ.get(
         'FUWLOL_VETDIR_SITES', 'medapp=https://medapp.net').split(',') if '=' in pair)
 FUWLOL_VETDIR_MAIL = FUWLOL_NEWSLETTER_MAIL
+# The copies of MedApp on ANOTHER origin that may call `/api/wum/` (accounts, templates, publications,
+# practices, visits): wum/views.py answers CORS for these itself, never with credentials (the app
+# sends its own `Authorization: Token …` and `credentials: 'omit'`). The copies at fuw.lol/fum and
+# /lsd are same-origin and need no entry. NEVER put these into FUWLOL_CORS_ORIGINS above: that list
+# opens the whole archive API to the origin.
+FUWLOL_WUM_ORIGINS = frozenset(o for o in os.environ.get(
+    'FUWLOL_WUM_ORIGINS', 'https://medapp.net,https://www.medapp.net').split(',') if o)
 
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},

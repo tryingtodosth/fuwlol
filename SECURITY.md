@@ -160,6 +160,13 @@ decisions below follow from it:
   app also sends `credentials: 'omit'`. Neither half alone is enough to reason about, so both are
   written down in `backend/feedback/views.py`, `backend/wum/views.py` and the app's
   `src/lib/feedback/api.ts` / `src/lib/api/wum.ts`.
+- **One copy is on another origin (medapp.net, since 2026-11).** `/api/wum/`, `/api/vetdir/`,
+  `/api/newsletter/` and `/api/feedback/` answer CORS in their own views, each for its own list of
+  origins (`FUWLOL_WUM_ORIGINS`, `FUWLOL_VETDIR_ORIGINS`, …), never with credentials, and
+  `CORS_URLS_REGEX` keeps django-cors-headers off those paths. The project-wide
+  `FUWLOL_CORS_ORIGINS` stays empty in production: an origin there could call the archive's own
+  API. A cross-origin caller of `/api/wum/` gains nothing a same-origin one lacks — it still needs
+  the account's token, which only that origin's own storage holds.
 - **It runs under the archive's own CSP**, repeated inside `location /fum/` because `add_header`
   does not inherit. Everything it loads is same-origin, it decodes no wasm, and its single network
   call is to this origin, so `default-src 'self'` with `connect-src 'self'` holds. **An app that

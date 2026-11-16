@@ -25,9 +25,11 @@ withdraw attempt are all 404, byte for byte the 404 of an id that never existed.
 """
 from datetime import date, datetime, timedelta
 
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.db import transaction
 from django.utils import timezone
+from django.utils.cache import patch_vary_headers
 from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework import status
 from rest_framework.authentication import TokenAuthentication
@@ -75,7 +77,37 @@ class UnsafeScopedThrottle(ScopedRateThrottle):
 
 
 class WumView(APIView):
+    """Token authentication only, and CORS answered here for `settings.FUWLOL_WUM_ORIGINS` (a copy
+    of the app on another origin — medapp.net, a static host), never with credentials; the
+    project-wide CORS list is untouched and `CORS_URLS_REGEX` leaves `/api/wum/` to these views.
+
+    A preflight is not a call: it carries no token, so it skips the permission and throttle checks
+    (an `IsWumAccount` view would otherwise answer it 403 and the browser would never send the real
+    request) and answers an empty 200 rather than DRF's metadata, which would describe the view."""
     authentication_classes = [TokenAuthentication]
+
+    def check_permissions(self, request):
+        if request.method != 'OPTIONS':
+            super().check_permissions(request)
+
+    def check_throttles(self, request):
+        if request.method != 'OPTIONS':
+            super().check_throttles(request)
+
+    def options(self, request, *args, **kwargs):
+        return Response(status=status.HTTP_200_OK)
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        origin = request.META.get('HTTP_ORIGIN', '')
+        if origin in settings.FUWLOL_WUM_ORIGINS:
+            response['Access-Control-Allow-Origin'] = origin
+            if request.method == 'OPTIONS':
+                response['Access-Control-Allow-Methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+                response['Access-Control-Allow-Headers'] = 'Authorization, Content-Type, Accept'
+                response['Access-Control-Max-Age'] = '86400'
+        patch_vary_headers(response, ('Origin',))
+        return response
 
 
 def _session(user):

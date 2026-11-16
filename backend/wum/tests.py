@@ -1139,3 +1139,76 @@ class PracticeMirroredConstantsTests(TestCase):
         self.assertNotIn('requested', rules.ANNOTATION_STATUSES)
         reachable = {to for tos in rules.PRACTITIONER_TRANSITIONS.values() for to in tos}
         self.assertTrue(set(rules.ANNOTATION_STATUSES) <= reachable | {'requested'})
+
+
+class CrossOriginTests(WumTestCase):
+    """medapp.net is a static copy of the app on another origin: `/api/wum/` answers CORS itself for
+    `settings.FUWLOL_WUM_ORIGINS`, never with credentials, and the archive's CORS list is untouched."""
+    ORIGIN = 'https://medapp.net'
+    # Every route of `urls.py`, the uuid / slug / username ones with a placeholder.
+    UUID = '00000000-0000-4000-8000-000000000000'
+    PATHS = ('auth/register/', 'auth/login/', 'auth/logout/', 'auth/me/', 'templates/', 'templates/x/',
+             'publications/', 'publications/mine/', f'publications/{UUID}/', f'publications/{UUID}/withdraw/',
+             'practices/', f'practices/{UUID}/', f'practices/{UUID}/slots/', 'practice/me/',
+             'practice/me/visits/', 'practice/me/patients/', 'practice/me/patients/zofia/',
+             f'practice/me/notes/{UUID}/share/', f'practice/me/visits/{UUID}/annotations/',
+             f'practice/me/annotations/{UUID}/share/', 'visits/', 'visits/mine/', 'visits/mine/annotations/',
+             f'visits/{UUID}/cancel/', 'notes/mine/')
+
+    def preflight(self, path, origin=None, method='POST'):
+        return self.client.options('/api/wum/' + path, HTTP_ORIGIN=origin or self.ORIGIN,
+                                   HTTP_ACCESS_CONTROL_REQUEST_METHOD=method,
+                                   HTTP_ACCESS_CONTROL_REQUEST_HEADERS='authorization, content-type')
+
+    def test_the_default_list_is_medapp_net_and_not_the_archive_list(self):
+        from django.conf import settings
+        self.assertEqual(settings.FUWLOL_WUM_ORIGINS, {'https://medapp.net', 'https://www.medapp.net'})
+        self.assertNotIn(self.ORIGIN, settings.CORS_ALLOWED_ORIGINS)
+
+    def test_a_call_from_a_known_origin_is_answered_without_credentials(self):
+        token = self.account()
+        for r in (self.client.get(TEMPLATES, HTTP_ORIGIN=self.ORIGIN),
+                  self.client.get(ME, HTTP_ORIGIN=self.ORIGIN, **self.auth(token)),
+                  self.client.post(LOGIN, {'username': 'zofia', 'password': 'nie-to'},
+                                   content_type='application/json', HTTP_ORIGIN=self.ORIGIN)):
+            self.assertEqual(r['Access-Control-Allow-Origin'], self.ORIGIN)
+            self.assertNotIn('Access-Control-Allow-Credentials', r)
+            self.assertIn('Origin', r['Vary'])
+        self.assertEqual(self.client.get(ME, HTTP_ORIGIN=self.ORIGIN, **self.auth(token)).status_code, 200)
+
+    def test_an_unknown_origin_gets_no_cors_and_nothing_else_changes(self):
+        token = self.account()
+        r = self.client.get(ME, HTTP_ORIGIN='https://evil.example', **self.auth(token))
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('Access-Control-Allow-Origin', r)
+        r = self.preflight('auth/me/', origin='https://evil.example')
+        self.assertNotIn('Access-Control-Allow-Origin', r)
+        # Same-origin (fuw.lol/fum sends no Origin on a GET): exactly as before.
+        r = self.client.get(ME, **self.auth(token))
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('Access-Control-Allow-Origin', r)
+
+    def test_every_preflight_is_200_with_the_methods_and_headers_the_app_sends(self):
+        for path in self.PATHS:
+            r = self.preflight(path, method='PATCH')
+            self.assertEqual(r.status_code, 200, path)
+            self.assertEqual(r['Access-Control-Allow-Origin'], self.ORIGIN, path)
+            self.assertNotIn('Access-Control-Allow-Credentials', r)
+            for method in ('GET', 'POST', 'PUT', 'PATCH', 'DELETE'):
+                self.assertIn(method, r['Access-Control-Allow-Methods'], path)
+            for header in ('Authorization', 'Content-Type', 'Accept'):
+                self.assertIn(header, r['Access-Control-Allow-Headers'], path)
+            # An empty answer, not DRF's metadata (which would carry the view's docstring).
+            self.assertEqual(r.content, b'', path)
+
+    def test_a_preflight_spends_no_allowance(self):
+        for _ in range(25):  # register is 10 an hour
+            self.assertEqual(self.preflight('auth/register/').status_code, 200)
+        self.assertEqual(self.register().status_code, 201)
+
+    def test_the_archive_api_stays_closed_to_the_origin(self):
+        r = self.client.options('/api/auth/login/', HTTP_ORIGIN=self.ORIGIN,
+                                HTTP_ACCESS_CONTROL_REQUEST_METHOD='POST')
+        self.assertNotIn('Access-Control-Allow-Origin', r)
+        r = self.client.get('/api/auth/me/', HTTP_ORIGIN=self.ORIGIN)
+        self.assertNotIn('Access-Control-Allow-Origin', r)

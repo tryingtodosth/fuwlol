@@ -58,6 +58,13 @@ between these tables and the patient's health data is the design (`models.py` do
   archive, and a stray session cookie would otherwise be a CSRF 403. The app sends
   `credentials: 'omit'` and its own `Authorization: Token …`, stored under `medapp:account`, never
   `fuwlol.token`.
+- **One copy is cross-origin**: medapp.net, a static copy on OVH, calls `/api/wum/` from another
+  origin. `WumView` answers CORS itself for `settings.FUWLOL_WUM_ORIGINS` (default
+  `https://medapp.net,https://www.medapp.net`) — `Access-Control-Allow-Origin` echoing the known
+  origin, `Vary: Origin`, never `Allow-Credentials` (the token is a header, not a cookie); a
+  preflight skips the permission and throttle checks and answers an empty 200, not DRF's metadata.
+  `CORS_URLS_REGEX` leaves `/api/wum/` to these views. **Never add medapp.net to
+  `FUWLOL_CORS_ORIGINS`**: that list opens the archive's own API. `CrossOriginTests` pins all of it.
 - **Two populations, one user table, nothing else shared.** `is_wum_account(user)` is what the
   WUM views ask (`IsWumAccount`). A WUM account has no archive powers; an archive account's correct
   password at `/api/wum/auth/login/` is the SAME 401 as a wrong password (no oracle, root rule 5).
