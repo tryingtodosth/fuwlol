@@ -39,6 +39,9 @@ FORBIDDEN_PAYLOAD_KEYS = frozenset({
     'identity', 'country', 'locale', 'guardian', 'carer', 'contacts', 'contact', 'phone', 'email',
     'careTeam', 'location', 'documents', 'doseEvents', 'position', 'createdAt', 'updatedAt', 'at',
     'onsetDate', 'date', 'startedOn',
+    # MedApp CYCLE-R1 (HISTORY §97): a surname field, a date of birth, long-term conditions, a
+    # doctor's clinic, the row a medicine's prescriber is, and the cycle calendar.
+    'familyName', 'birth', 'reportedConditions', 'clinic', 'prescribedBy', 'cycle',
 })
 
 # `30–39`: a ten-year band with an en dash, as `ageBand()` in the app writes it. A payload with a
