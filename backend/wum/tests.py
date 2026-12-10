@@ -410,17 +410,17 @@ class MirroredConstantsTests(TestCase):
             self.assertIn(k, rules.FORBIDDEN_PAYLOAD_KEYS)
 
     def test_forbidden_keys_mirror_medapp_never_published_keys(self):
-        # MedApp's `src/lib/privacy/project.ts` NEVER_PUBLISHED_KEYS, as of CYCLE-R1 (2026-12-09).
+        # MedApp's `src/lib/privacy/project.ts` NEVER_PUBLISHED_KEYS, as of P4a (2026-12-10).
         self.assertEqual(rules.FORBIDDEN_PAYLOAD_KEYS, frozenset({
             'at', 'birth', 'carer', 'careTeam', 'clinic', 'contact', 'contacts', 'country',
             'createdAt', 'cycle', 'date', 'displayName', 'documents', 'doseEvents', 'email',
             'familyName', 'firstName', 'gender', 'guardian', 'id', 'identity', 'legalName', 'locale',
-            'location', 'onsetDate', 'phone', 'position', 'prescribedBy', 'pronouns',
+            'location', 'onsetDate', 'phone', 'position', 'pregnancy', 'prescribedBy', 'pronouns',
             'reportedConditions', 'startedOn', 'subjectId', 'surname', 'updatedAt',
         }))
 
     def test_cycle_r1_keys_are_refused_in_a_publication(self):
-        for k in ('familyName', 'birth', 'reportedConditions', 'clinic', 'prescribedBy', 'cycle'):
+        for k in ('familyName', 'birth', 'reportedConditions', 'clinic', 'prescribedBy', 'cycle', 'pregnancy'):
             self.assertIsNotNone(rules._forbidden_key({'medications': [{'name': 'x', k: 'y'}]}), k)
 
     def test_size_caps(self):
