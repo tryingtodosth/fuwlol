@@ -39,7 +39,10 @@
 		# with headers of its own, and one forgotten location is one indexed section.
 		# frontend/static/robots.txt keeps crawling allowed so that this header is seen.
 		# Link previews (Messenger, Slack…) are unaffected: they are not an index.
-		X-Robots-Tag "noindex"
+		# `?` = only when the response has none yet: this block is deferred (the `-Server`
+		# below makes it so) and a plain set would overwrite a stricter value that a
+		# server-only rule in local/ gave its own pages ("noindex, nofollow").
+		?X-Robots-Tag "noindex"
 		-Server
 	}
 	reverse_proxy web:80
