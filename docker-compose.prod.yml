@@ -199,6 +199,8 @@ services:
       # because it has no sudo. Mounting the directory fails softly instead: Caddy
       # complains about a missing certificate and the files can be dropped in later.
       - ./secrets:/etc/caddy/secrets:ro
+      # Server-only rules and files (see the fuw.lol block in deploy/Caddyfile).
+      - ./local:/etc/caddy/local:ro
       - caddydata:/data
       - caddyconfig:/config
 

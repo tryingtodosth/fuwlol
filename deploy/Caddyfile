@@ -39,6 +39,9 @@
 }
 
 fuw.lol {
+	# Extra rules that live only on the server (/srv/fuwlol/local), never in this repository.
+	# A deploy does not touch that directory; an empty or missing one adds nothing.
+	import /etc/caddy/local/*.caddy
 	import common
 }
 
