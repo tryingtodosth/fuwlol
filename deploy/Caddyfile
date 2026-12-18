@@ -33,6 +33,13 @@
 	tls /etc/caddy/secrets/origin.crt /etc/caddy/secrets/origin.key
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# The site asks not to be indexed (2026-12-18): every response of every host that
+		# imports this — the archive, /fum, /lsd, ai. and wum. — pages, files and API alike.
+		# Here and not in nginx because `add_header` there does not inherit into a location
+		# with headers of its own, and one forgotten location is one indexed section.
+		# frontend/static/robots.txt keeps crawling allowed so that this header is seen.
+		# Link previews (Messenger, Slack…) are unaffected: they are not an index.
+		X-Robots-Tag "noindex"
 		-Server
 	}
 	reverse_proxy web:80

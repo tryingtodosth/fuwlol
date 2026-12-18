@@ -13,7 +13,9 @@ it rewrites the request to `/share<path>`; Django's `PreviewView` catch-all answ
 with `<title>`, `og:*`, `twitter:*`, description and canonical, `max-age=300`. A human who reaches
 `/share/…` is redirected to the real page (`FUWLOL_SHARE_REDIRECT_HUMANS`). `/sitemap.xml` is the
 same app (`SitemapView`, `max-age=3600`, `SITEMAP_LIMIT` 5000: published posts, listed people,
-subjects, categories, the standing pages), named from `robots.txt`.
+subjects, categories, the standing pages). `robots.txt` stopped naming it on 2026-12-18, when the
+whole site began asking not to be indexed (`X-Robots-Tag: noindex` from `deploy/Caddyfile`); the
+previews themselves are untouched, because a link card is not a search index.
 
 ## Rules
 

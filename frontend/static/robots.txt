@@ -1,10 +1,9 @@
-# allow crawling everything by default
+# fuw.lol asks search engines NOT to index it — the archive, /fum, /lsd and the subdomains.
+# The request itself is the `X-Robots-Tag: noindex` header that deploy/Caddyfile puts on every
+# response. Crawling stays ALLOWED on purpose: a crawler forbidden to fetch a page never sees
+# that header, and a URL it already knows stays in its results. Do not add `Disallow: /`.
+# No Sitemap line either: /sitemap.xml still answers, but nothing invites a crawler to it.
 User-agent: *
-Disallow:
-
 # The rendered link previews (backend/share/). A crawler is routed to them from the real
-# URL and caches that real URL, so it never needs to ask for one directly; keeping them
-# out of the index stops a search result pointing at a page with no application on it.
+# URL, so it never needs to ask for one directly.
 Disallow: /share/
-
-Sitemap: https://fuw.lol/sitemap.xml

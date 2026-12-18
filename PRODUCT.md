@@ -63,7 +63,10 @@ them once.
   animation; earlier dates get a Polish newspaper, a German one, Copernicus's Latin, cave paintings,
   dinosaurs, and — before the Big Bang — nothing.
 - **Link previews** for scrapers (Messenger, WhatsApp, Telegram, Slack, Google) and a sitemap, so a
-  shared post shows its title and picture rather than the bare site name.
+  shared post shows its title and picture rather than the bare site name. **Search engines are
+  asked not to index anything** (since 2026-12-18): `X-Robots-Tag: noindex` on every response of
+  fuw.lol, `/fum`, `/lsd` and the subdomains. A request, not a wall — a crawler that ignores it
+  still reads what is public.
 
 ## Product decisions
 
