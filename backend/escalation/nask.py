@@ -1,7 +1,7 @@
 """The package a head-admin forwards to Dyżurnet.pl, assembled from frozen evidence.
 
 Dyżurnet.pl (NASK) takes reports through its own form at dyzurnet.pl and by e-mail to
-dyzurnet@nask.pl. It has no API, and this project would not call one if it had: nothing
+dyzurnet@dyzurnet.pl. It has no API, and this project would not call one if it had: nothing
 here may contact a national authority on its own, because "the system reported it" is not
 a thing a person can be accountable for. So this module's entire output is text and
 metadata for a human to read, check, and send under their own name.
@@ -27,8 +27,8 @@ from pathlib import Path
 from django.conf import settings
 from django.utils import timezone
 
-DYZURNET_FORM = 'https://dyzurnet.pl/zglos-nielegalne-tresci/'
-DYZURNET_EMAIL = 'dyzurnet@nask.pl'
+DYZURNET_FORM = 'https://dyzurnet.pl/formularz-zgloszeniowy'
+DYZURNET_EMAIL = 'dyzurnet@dyzurnet.pl'
 
 
 def manifest_for(escalation) -> dict:
@@ -39,15 +39,29 @@ def manifest_for(escalation) -> dict:
         return {}
 
 
-def _target_url(manifest) -> str:
+def _post_slug(escalation, manifest) -> str:
+    """The slug the post's page lived under. Manifests written before 2026-12-19 did not
+    record it, so those alone fall back to the live row — safe, because a slug is assigned
+    once, at creation, and never follows an edited title."""
+    frozen = manifest.get('slug') or manifest.get('post_slug')
+    if frozen:
+        return frozen
+    target = escalation.target
+    return getattr(getattr(target, 'post', target), 'slug', '') or ''
+
+
+def _target_url(escalation, manifest) -> str:
+    """The address the content was at, in the form the site serves: a post by slug (a
+    numeric id is a 404), a comment under its post, a message in the chat."""
     base = getattr(settings, 'FUWLOL_SITE_URL', '').rstrip('/')
-    kind, pk = manifest.get('kind'), manifest.get('pk')
-    if kind == 'Post':
-        return f'{base}/wpis/{pk}'
-    if kind == 'Comment':
-        return f'{base}/wpis/{manifest.get("post_id")}#komentarz-{pk}'
+    kind = manifest.get('kind')
     if kind == 'Message':
-        return f'{base}/tablica#wiadomosc-{pk}'
+        return f'{base}/czat#m{manifest.get("pk")}'
+    if kind in ('Post', 'Comment'):
+        slug = _post_slug(escalation, manifest)
+        if slug:
+            # No per-comment anchor exists; the comment's own id is in `target.id`.
+            return f'{base}/wpis/{slug}' + ('#komentarze' if kind == 'Comment' else '')
     return base
 
 
@@ -78,7 +92,7 @@ def build_package(escalation, *, preview_ttl=None) -> dict:
                     'contact': getattr(settings, 'FUWLOL_CONTACT_EMAIL', ''),
                     'role': 'usługa hostingowa w rozumieniu art. 6 DSA'},
         'target': {'kind': manifest.get('kind', ''), 'id': manifest.get('pk'),
-                   'url': _target_url(manifest), 'catalog_no': manifest.get('catalog_no', ''),
+                   'url': _target_url(escalation, manifest), 'catalog_no': manifest.get('catalog_no', ''),
                    'title': manifest.get('title', ''),
                    'published_at': manifest.get('created_at', '')},
         'uploader': {'username': (manifest.get('submitted_by') or manifest.get('author') or {}).get('username', '')
@@ -111,7 +125,7 @@ def render_text(package: dict) -> str:
         f'Opublikowano (UTC): {t.get("published_at") or "—"}',
         f'Zabezpieczono (UTC): {package.get("captured_at") or "—"}',
         '',
-        'DANE ZGŁASZAJĄCEGO UŻYTKOWNIKA (art. 18 DSA):',
+        'DANE UŻYTKOWNIKA, KTÓRY ZAMIEŚCIŁ TREŚĆ (art. 18 DSA):',
         f'  Konto: {u.get("username") or "—"}',
         f'  Adres IP przy zamieszczeniu: {u.get("ip") or "— (nie zarejestrowano / minął okres retencji)"}',
         f'  User-Agent: {u.get("user_agent") or "—"}',
@@ -131,8 +145,8 @@ def render_text(package: dict) -> str:
     lines += [
         '',
         'UWAGA: po potwierdzeniu przekazania tego zgłoszenia wszystkie kopie plików',
-        'zostaną u nas trwale usunięte (art. 202 § 4b k.k. — nie wolno nam ich',
-        'przechowywać). Pozostaną wyłącznie sumy kontrolne, adres IP, user-agent i daty,',
+        'zostaną u nas trwale usunięte (art. 202 § 4a i 4b k.k. — nie wolno nam',
+        'ich przechowywać). Pozostaną wyłącznie sumy kontrolne, adres IP, user-agent i daty,',
         'zapisane w rejestrze dowodowym. Jeżeli potrzebują Państwo samych plików,',
         'prosimy o kontakt PRZED potwierdzeniem przekazania.',
     ]

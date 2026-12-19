@@ -271,7 +271,7 @@ database and a line in the `security` log. Nothing distinguishes "already escala
 not exist" to anybody below head-admin.
 
 **Why a nuke keeps the file and a purge destroys it** — the civil and the criminal takedown end in
-opposite ways because opposite duties apply (art. 81 pr. aut. versus art. 202 § 4b k.k.), and the
+opposite ways because opposite duties apply (art. 81 pr. aut. versus art. 202 § 4a/b k.k.), and the
 purge's ordering (audit rows commit, then bytes die, then the row is marked) follows from that.
 The argument is in `LEGAL.md` §6; the engineering it forces — `Post.status` gaining `quarantined`
 and `purged`, the default manager excluding both, `Post.all_objects` as the escape hatch, the

@@ -113,11 +113,11 @@ task brief calls `SOFT_DELETED`, and it deliberately does not get a second statu
 for one state is how an illegal state becomes representable.
 
 **Criminal — suspected CSAM or comparable material** (art. 202 k.k., art. 18 DSA). This ends the
-opposite way, because the opposite duty applies: art. 202 § 4b k.k. criminalises *possessing* the
-material, and Polish law gives an amateur platform no chain-of-custody exemption for keeping a
-copy "for the investigation". So the material is reported and then destroyed, and the two steps
-happen in that order and only that order — once the bytes are gone this service cannot produce
-them again for an investigator who asks.
+opposite way, because the opposite duty applies: art. 202 § 4a k.k. criminalises *possessing* the
+material (§ 4b: generated or altered images of a minor), and Polish law gives an amateur platform
+no chain-of-custody exemption for keeping a copy "for the investigation". So the material is
+reported and then destroyed, and the two steps happen in that order and only that order — once the
+bytes are gone this service cannot produce them again for an investigator who asks.
 
     escalate ──► quarantined ──► approved ──► [head-admin forwards to Dyżurnet.pl themselves]
                      │                              │

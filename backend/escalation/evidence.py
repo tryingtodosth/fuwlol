@@ -37,7 +37,7 @@ def _describe(target):
     kind = type(target).__name__
     base = {'kind': kind, 'pk': target.pk, 'created_at': str(getattr(target, 'created_at', ''))}
     if kind == 'Post':
-        base.update(title=target.title, body=target.body, format=target.format,
+        base.update(title=target.title, slug=target.slug, body=target.body, format=target.format,
                     status=target.status, submitted_by=_user_info(target.submitted_by),
                     catalog_no=target.catalog_no,
                     # The identifying half of an art. 18 DSA report. Frozen here because
@@ -48,6 +48,7 @@ def _describe(target):
                     submitter_user_agent=target.submitter_user_agent or '')
     elif kind == 'Comment':
         base.update(body=target.body, format=target.format, post_id=target.post_id,
+                    post_slug=target.post.slug,
                     author=_user_info(target.author))
     elif kind == 'Message':
         base.update(nick=target.nick, body=target.body, format=target.format,

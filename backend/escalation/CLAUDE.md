@@ -2,7 +2,7 @@
 
 The argument — why a civil takedown keeps the file and a criminal one destroys it, and why the purge
 happens in the order it does — is `LEGAL.md` §6–7. This file is the engineering that argument forces.
-`MODERATION-API.md` documents the endpoints; 71 tests in `tests.py`, `test_hardening.py`,
+`MODERATION-API.md` documents the endpoints; 77 tests in `tests.py`, `test_nask.py`, `test_hardening.py`,
 `test_purge.py`.
 
 ## The rows

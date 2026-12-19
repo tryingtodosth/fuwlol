@@ -16,7 +16,7 @@ in as many as four places, because each of them was added for a good reason:
 
 Missing any one of them makes the purge a fiction, and the fiction is the dangerous part:
 the audit row would say the material was destroyed while a copy sat under EVIDENCE_ROOT on
-the VPS, which is the exact state art. 202 § 4b k.k. punishes.
+the VPS, which is the exact state art. 202 § 4a/b k.k. punishes.
 
 **The ordering rule.** A database transaction cannot roll back a deleted R2 object, so
 there is no arrangement of these steps that is atomic. There is, however, one that is

@@ -13,7 +13,7 @@ honest refusal — a 503 on the upload endpoint, a raised `R2Unavailable` on the
 The one thing this module will never do is report success for an operation it did not
 perform: a purge that cannot reach R2 has to fail loudly, because the whole legal value of
 the purge is that the bytes are gone, and "probably gone" is not a defence under
-art. 202 § 4b k.k.
+art. 202 § 4a/b k.k.
 
 Two details that are load-bearing rather than decorative:
 

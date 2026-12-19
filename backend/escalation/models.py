@@ -86,7 +86,8 @@ class EvidenceAuditLog(models.Model):
     """What is left of a criminal file after the file is gone — and the reason the file
     being gone is survivable.
 
-    Art. 202 § 4b k.k. criminalises possessing or storing this material, and Polish law
+    Art. 202 § 4a k.k. criminalises possessing or storing this material (§ 4b: generated
+    or altered images of a minor), and Polish law
     offers a hobbyist platform no chain-of-custody exemption for holding a copy "for the
     investigation". Art. 18 DSA, at the same time, requires informing the authorities. Both
     are satisfied by the same move: forward everything to Dyżurnet.pl, then destroy every

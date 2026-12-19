@@ -52,7 +52,7 @@
 	async function decide(e: Escalation, decision: 'approve' | 'decline') {
 		const note = await dialog.ask(decision === 'approve' ? {
 			title: 'Zatwierdź zgłoszenie do NASK', danger: true,
-			text: 'Zatwierdzenie oznacza: pakiet dowodowy jest kompletny i Ty — osobiście — przekazujesz go przez formularz Dyżurnet.pl (dyzurnet.pl/zglos). Treść pozostaje niewidoczna dla wszystkich na stałe. Aplikacja NIE wysyła niczego sama.',
+			text: 'Zatwierdzenie oznacza: pakiet dowodowy jest kompletny i Ty — osobiście — przekazujesz go przez formularz Dyżurnet.pl (dyzurnet.pl/formularz-zgloszeniowy). Treść pozostaje niewidoczna dla wszystkich na stałe. Aplikacja NIE wysyła niczego sama.',
 			confirm: 'Zatwierdź i zgłaszam do NASK', reason: 'optional', placeholder: 'np. numer zgłoszenia z Dyżurnet.pl, uwagi'
 		} : {
 			title: 'Odrzuć zgłoszenie',
@@ -101,7 +101,7 @@
 	<h1>Zgłoszenia do NASK (Dyżurnet.pl)</h1>
 	<div class="box box--grey">
 		<div class="box__body small">
-			<p>Zaufany użytkownik lub moderator zgłasza treść nielegalną. Od tej chwili widzisz ją tylko Ty; kopia (treść, autor, pliki) jest zamrożona jako pakiet dowodowy z sumą SHA-256. <strong>Zatwierdzenie</strong> = pakiet jest kompletny, przekazujesz go ręcznie przez <a href="https://dyzurnet.pl/zglos" rel="noopener nofollow" target="_blank">dyzurnet.pl/zglos</a>; treść zostaje niewidoczna na stałe. <strong>Odrzucenie</strong> = to nie sprawa dla NASK, treść wraca pod zwykłą moderację. Każda decyzja trafia do rejestru (baza + dziennik serwera).</p>
+			<p>Zaufany użytkownik lub moderator zgłasza treść nielegalną. Od tej chwili widzisz ją tylko Ty; kopia (treść, autor, pliki) jest zamrożona jako pakiet dowodowy z sumą SHA-256. <strong>Zatwierdzenie</strong> = pakiet jest kompletny, przekazujesz go ręcznie przez <a href="https://dyzurnet.pl/formularz-zgloszeniowy" rel="noopener nofollow" target="_blank">dyzurnet.pl/formularz-zgloszeniowy</a>; treść zostaje niewidoczna na stałe. <strong>Odrzucenie</strong> = to nie sprawa dla NASK, treść wraca pod zwykłą moderację. Każda decyzja trafia do rejestru (baza + dziennik serwera).</p>
 			<div class="tabs" role="tablist">
 				{#each TABS as t (t.value)}
 					<button type="button" role="tab" aria-selected={tab === t.value} class="btn btn--sm" class:btn--ghost={tab !== t.value} onclick={() => (tab = t.value)}>{t.label}</button>
