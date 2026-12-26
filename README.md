@@ -87,7 +87,8 @@ Porty zajęte? `FUWLOL_CORS_ORIGINS` + `frontend/.env` (`PUBLIC_API_BASE_URL`) s
   zdrowotne zostają w przeglądarce, jak dotąd. **Archiwum nigdzie do niej nie linkuje** — od
   27.09.2026 nie ma jej w „Skokach" wehikułu czasu, więc trzeba znać adres; kto go zna, wchodzi jak
   dawniej. Szczegóły: `deploy/OVH.md` („WUM"), `backend/feedback/CLAUDE.md` i `backend/wum/CLAUDE.md`.
-- **LSD pod `/lsd`** — druga kopia tej samej aplikacji MedApp (kontener `lsd`), tym razem z anonimową
+- **LSD pod `/lsd`** (**ukryte do odwołania od 2026-12-26**: strony odpowiadają 404, działa tylko
+  wycofanie ankiety, eksport i prywatność; `deploy/OVH.md` „LSD”) — druga kopia tej samej aplikacji MedApp (kontener `lsd`), tym razem z anonimową
   ankietą retrospektywną o psychodelikach, prowadzoną w ramach przygotowań do studenckiego badania
   obserwacyjnego przez projekt niepowiązany z żadną uczelnią (administrator danych: Piotr Putyło,
   admin@fuw.lol). Jedyne nowe wywołania serwera to `POST /api/survey/` i `POST /api/survey/withdraw/`
