@@ -386,6 +386,18 @@ docker compose -f docker-compose.prod.yml --env-file .env logs --tail=20 web
 
 ## LSD — the second side app at `fuw.lol/lsd`
 
+**Hidden until further notice (2026-12-26).** Its pages answer 404: `map $uri $lsd_hidden` at the top of
+`frontend/nginx.conf`, one `if` in `location /lsd/`, and `location = /lsd`. The container, the image and
+the sheets stay. Still open by address, in Polish and under `/lsd/en/`:
+
+- `/lsd/survey/withdraw`: whoever took a key can still withdraw their sheet;
+- `/lsd/export` and `/lsd/privacy`: a record made at `/fum` is in the same browser storage.
+
+So the `lsd` service must keep running. `POST /api/survey/` still answers, so a sheet somebody had
+open can be sent. To show it again, undo those three edits (each says how). Check after a deploy:
+`/lsd`, `/lsd/`, `/lsd/survey`, `/lsd/en/docs` are 404; the three pages above open and are styled.
+The checks at the end of this section are for when it is shown.
+
 A second copy of MedApp from the same repository, mounted at `/lsd` and called **LSD** there, for
 an anonymous retrospective questionnaire about psychedelic use run as preparation for a student
 observational study — a project not affiliated with any university; the controller is Piotr Putyło,
